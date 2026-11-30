@@ -18,22 +18,31 @@ export const MFG_BY_TIER: Record<string, string> = {
 export const GPU_MODELS: GpuModel[] = [
   { id: "gtx750",  name: "RustyMiner GTX-750",  tier: "starter", hashrate: 0.05, power: 0.12, heat: 4,  basePrice: 0.0008, color: "var(--neon-blue)",   rarity: "Common" },
   { id: "gtx1060", name: "DustCore GTX-1060",   tier: "starter", hashrate: 0.18, power: 0.18, heat: 6,  basePrice: 0.004,  color: "var(--neon-blue)",   rarity: "Common" },
+  { id: "gtx1650", name: "ScrapByte GTX-1650",  tier: "starter", hashrate: 0.28, power: 0.15, heat: 7,  basePrice: 0.009,  color: "var(--neon-blue)",   rarity: "Common" },
   { id: "rx580",   name: "GrindBlock RX-580",   tier: "starter", hashrate: 0.42, power: 0.22, heat: 9,  basePrice: 0.018,  color: "var(--neon-cyan)",   rarity: "Common" },
+  { id: "rx6600",  name: "PulseWave RX-6600",   tier: "starter", hashrate: 0.75, power: 0.24, heat: 11, basePrice: 0.04,   color: "var(--neon-cyan)",   rarity: "Common" },
   { id: "rtx3070", name: "NeonForge RTX-3070",  tier: "mid",     hashrate: 1.4,  power: 0.32, heat: 14, basePrice: 0.085,  color: "var(--neon-purple)", rarity: "Rare" },
+  { id: "rx6800",  name: "CrimsonCore RX-6800", tier: "mid",     hashrate: 2.4,  power: 0.38, heat: 18, basePrice: 0.2,    color: "var(--neon-orange)", rarity: "Rare" },
   { id: "rtx3090", name: "ApexCore RTX-3090",   tier: "mid",     hashrate: 4.2,  power: 0.45, heat: 22, basePrice: 0.42,   color: "var(--neon-purple)", rarity: "Rare" },
+  { id: "rtx4080", name: "StormEdge RTX-4080",  tier: "mid",     hashrate: 7.6,  power: 0.54, heat: 27, basePrice: 1.0,    color: "var(--neon-cyan)",   rarity: "Epic" },
   { id: "rtx4090", name: "InfernoX RTX-4090",   tier: "mid",     hashrate: 12.5, power: 0.62, heat: 32, basePrice: 2.1,    color: "var(--neon-orange)", rarity: "Epic" },
+  { id: "rtx5090", name: "TitanFlux RTX-5090",  tier: "mid",     hashrate: 21,   power: 0.78, heat: 40, basePrice: 4.6,    color: "var(--neon-purple)", rarity: "Epic" },
   { id: "asic-s19",name: "Antaris ASIC S-19+",  tier: "high",    hashrate: 38,   power: 1.1,  heat: 48, basePrice: 9.8,    color: "var(--neon-orange)", rarity: "Epic" },
+  { id: "asic-s21",name: "Antaris ASIC S-21",   tier: "high",    hashrate: 68,   power: 1.3,  heat: 54, basePrice: 20,     color: "var(--neon-orange)", rarity: "Epic" },
   { id: "fpga-x",  name: "ChromaFPGA-X",        tier: "high",    hashrate: 110,  power: 1.6,  heat: 62, basePrice: 42,     color: "var(--neon-green)",  rarity: "Legendary" },
   { id: "liquid",  name: "Cryotek LiquidCore",  tier: "high",    hashrate: 320,  power: 2.2,  heat: 38, basePrice: 180,    color: "var(--neon-cyan)",   rarity: "Legendary" },
+  { id: "plasma",  name: "PlasmaCell P-9",      tier: "high",    hashrate: 560,  power: 2.5,  heat: 44, basePrice: 340,    color: "var(--neon-purple)", rarity: "Legendary" },
   { id: "qubit",   name: "QuBit-7 Holo",        tier: "quantum", hashrate: 950,  power: 2.8,  heat: 28, basePrice: 720,    color: "var(--neon-cyan)",   rarity: "Mythic" },
   { id: "void",    name: "VoidReactor Ω",       tier: "quantum", hashrate: 2800, power: 3.4,  heat: 14, basePrice: 3100,   color: "var(--neon-purple)", rarity: "Mythic" },
   { id: "nova",    name: "NovaForge XR",        tier: "quantum", hashrate: 7800, power: 4.2,  heat: 18, basePrice: 12000,  color: "var(--neon-orange)", rarity: "Mythic" },
+  { id: "tachyon", name: "Tachyon Lattice",     tier: "quantum", hashrate: 13500,power: 4.7,  heat: 16, basePrice: 24000,  color: "var(--neon-cyan)",   rarity: "Mythic" },
   { id: "singularity", name: "Singularity Σ",   tier: "quantum", hashrate: 22000,power: 5.2,  heat: 12, basePrice: 48000,  color: "var(--neon-green)",  rarity: "Mythic" },
+  { id: "omega",   name: "Omega Engine ∞",      tier: "quantum", hashrate: 64000,power: 6.4,  heat: 10, basePrice: 190000, color: "var(--neon-orange)", rarity: "Mythic" },
 ];
 
 /** GPUs that require an ASIC shelf (dedicated industrial mounts). */
 export const ASIC_GPU_IDS = new Set<string>([
-  "asic-s19", "fpga-x", "qubit", "void", "nova", "singularity",
+  "asic-s19", "asic-s21", "fpga-x", "plasma", "qubit", "tachyon", "omega", "void", "nova", "singularity",
 ]);
 export const ASIC_SHELF_BASE_COST = 0.2;
 

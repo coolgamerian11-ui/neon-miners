@@ -5,7 +5,7 @@ import { PixelGpu } from "./PixelGpu";
 import { RoomScene } from "./RoomScene";
 import { ShelvesPanel, CoolersPanel, GeneratorsPanel, AchievementsPanel, CosmeticsPanel, COSMETIC_CATALOG } from "./NewPanels";
 import { InventoryDock } from "./InventoryDock";
-import { firstGearSlot } from "./hardware";
+import { firstGearSlot, upgradeCost } from "./hardware";
 import { SavePanel } from "./SavePanel";
 
 const fmtBtc = (n: number) => {
@@ -100,7 +100,7 @@ export function Coinminers() {
   const currentFacility = FACILITIES.find(f => f.id === facility)!;
   const maxShelves = Math.floor(currentFacility.capacity / 4);
   const shelfCapacity = Math.min(shelves * 4, currentFacility.capacity);
-  const shelfCost = 0.02 * Math.pow(1.55, shelves - 2);
+  const shelfCost = 0.02 * Math.pow(1.8, shelves - 2);
   const asicShelfCost = ASIC_SHELF_BASE_COST * Math.pow(1.65, shelves - 2);
   const facilityMult = currentFacility.mult ?? 1;
   const prestigeMult = 1 + prestige * 0.25;
@@ -382,7 +382,7 @@ export function Coinminers() {
     const u = UPGRADES.find(x => x.id === id)!;
     const lvl = upgrades[id] ?? 0;
     if (u.max && lvl >= u.max) return;
-    const cost = u.basePrice * Math.pow(1.5, lvl);
+    const cost = upgradeCost(u.basePrice, lvl);
     if (btc < cost) return;
     setBtc(b => b - cost);
     setUpgrades(u2 => ({ ...u2, [id]: lvl + 1 }));
@@ -845,7 +845,7 @@ function UpgradePanel({ btc, levels, onBuy }: { btc: number; levels: Record<stri
       <h2 className="font-pixel text-[11px] text-neon-orange">▲ UPGRADES</h2>
       {UPGRADES.map(u => {
         const lvl = levels[u.id] ?? 0;
-        const cost = u.basePrice * Math.pow(1.5, lvl);
+        const cost = upgradeCost(u.basePrice, lvl);
         const max = u.max && lvl >= u.max;
         const can = !max && btc >= cost;
         return (
