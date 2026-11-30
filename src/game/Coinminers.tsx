@@ -5,6 +5,8 @@ import { PixelGpu } from "./PixelGpu";
 import { RoomScene } from "./RoomScene";
 import { ShelvesPanel, CoolersPanel, GeneratorsPanel, AchievementsPanel, CosmeticsPanel, COSMETIC_CATALOG } from "./NewPanels";
 import { InventoryDock } from "./InventoryDock";
+import { firstGearSlot } from "./hardware";
+import { SavePanel } from "./SavePanel";
 
 const fmtBtc = (n: number) => {
   if (n >= 1000) return n.toFixed(2);
@@ -309,6 +311,7 @@ export function Coinminers() {
   useEffect(() => {
     if (!hydrated) return;
     const save = () => {
+      if ((window as unknown as { __cmRestoring?: boolean }).__cmRestoring) return;
       try {
         const data: SaveState = {
           btc, owned, upgrades, facility, shelves, research, claimed,
@@ -390,7 +393,7 @@ export function Coinminers() {
     const m = COOLER_MODELS.find(x => x.id === modelId)!;
     if (btc < m.basePrice) return;
     setBtc(b => b - m.basePrice);
-    setCoolers(c => [...c, { id: `c${Date.now()}-${Math.random()}`, modelId, shelf: null }]);
+    setCoolers(c => [...c, { id: `c${Date.now()}-${Math.random()}`, modelId, shelf: firstGearSlot(c, shelves, owned) }]);
   }
   function sellCooler(coolerId: string) {
     const c = coolers.find(x => x.id === coolerId);
@@ -404,7 +407,7 @@ export function Coinminers() {
     const m = POWER_MODELS.find(x => x.id === modelId)!;
     if (btc < m.basePrice) return;
     setBtc(b => b - m.basePrice);
-    setPowers(p => [...p, { id: `p${Date.now()}-${Math.random()}`, modelId, shelf: null }]);
+    setPowers(p => [...p, { id: `p${Date.now()}-${Math.random()}`, modelId, shelf: firstGearSlot(p, shelves, owned) }]);
   }
   function sellPower(pid: string) {
     const p = powers.find(x => x.id === pid);
@@ -701,6 +704,8 @@ export function Coinminers() {
             <MissionsPanel btc={btc} owned={owned.length} hashrate={stats.finalHash} upgradesCount={Object.values(upgrades).reduce((a,b)=>a+b,0)} claimed={claimed} onClaim={claimMission} />
           ) : tab === "prestige" ? (
             <PrestigePanel prestige={prestige} totalEarned={totalEarned} onPrestige={doPrestige} onReset={resetSave} />
+          ) : tab === "saves" ? (
+            <SavePanel saveKey={SAVE_KEY} />
           ) : tab === "daily" ? (
             <DailyPanel lastDaily={lastDaily} streak={dailyStreak} prestige={prestige} onClaim={claimDaily} />
           ) : (
