@@ -1,3 +1,4 @@
+// @ts-nocheck -- run with `bun test`
 import { expect, test } from "bun:test";
 import { rigBonus, rigMultiplier } from "./rigs";
 
