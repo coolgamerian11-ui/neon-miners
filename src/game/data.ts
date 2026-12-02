@@ -1,3 +1,4 @@
+import { EXTRA_ASIC_IDS, EXTRA_COOLERS, EXTRA_GPUS, EXTRA_POWER } from "./expansion";
 import type { GpuModel, Upgrade, Facility, CoolerModel, PowerModel, Achievement } from "./types";
 
 export const RARITY_META: Record<string, { color: string; glow: string; label: string }> = {
@@ -15,7 +16,7 @@ export const MFG_BY_TIER: Record<string, string> = {
   quantum: "QBT",
 };
 
-export const GPU_MODELS: GpuModel[] = [
+const BASE_GPUS: GpuModel[] = [
   { id: "gtx750",  name: "RustyMiner GTX-750",  tier: "starter", hashrate: 0.05, power: 0.12, heat: 4,  basePrice: 0.0008, color: "var(--neon-blue)",   rarity: "Common" },
   { id: "gtx1060", name: "DustCore GTX-1060",   tier: "starter", hashrate: 0.18, power: 0.18, heat: 6,  basePrice: 0.004,  color: "var(--neon-blue)",   rarity: "Common" },
   { id: "gtx1650", name: "ScrapByte GTX-1650",  tier: "starter", hashrate: 0.28, power: 0.15, heat: 7,  basePrice: 0.009,  color: "var(--neon-blue)",   rarity: "Common" },
@@ -41,8 +42,10 @@ export const GPU_MODELS: GpuModel[] = [
 ];
 
 /** GPUs that require an ASIC shelf (dedicated industrial mounts). */
+export const GPU_MODELS: GpuModel[] = [...BASE_GPUS, ...EXTRA_GPUS].sort((a, b) => a.basePrice - b.basePrice);
+
 export const ASIC_GPU_IDS = new Set<string>([
-  "asic-s19", "asic-s21", "fpga-x", "plasma", "qubit", "tachyon", "omega", "void", "nova", "singularity",
+  "asic-s19", "asic-s21", "fpga-x", "plasma", "qubit", "tachyon", "omega", "void", "nova", "singularity", ...EXTRA_ASIC_IDS,
 ]);
 export const ASIC_SHELF_BASE_COST = 0.2;
 
@@ -92,7 +95,7 @@ export const SIDEBAR = [
   { id: "rigs",      label: "Rig Builder", icon: "⚒" },
 ] as const;
 
-export const COOLER_MODELS: CoolerModel[] = [
+const BASE_COOLERS: CoolerModel[] = [
   { id: "fan-basic",  name: "Stock Fan",        tier: "basic",    cooling: 8,   basePrice: 0.01,  color: "var(--neon-blue)" },
   { id: "fan-dual",   name: "Dual-Fan Heatsink",tier: "basic",    cooling: 18,  basePrice: 0.05,  color: "var(--neon-blue)" },
   { id: "aio-240",    name: "AIO-240 Liquid",   tier: "standard", cooling: 38,  basePrice: 0.4,   color: "var(--neon-cyan)" },
@@ -104,7 +107,9 @@ export const COOLER_MODELS: CoolerModel[] = [
   { id: "void-cool",  name: "Void Phase Cooler",tier: "mythic",   cooling: 1800,basePrice: 5000,  color: "var(--neon-green)" },
 ];
 
-export const POWER_MODELS: PowerModel[] = [
+export const COOLER_MODELS: CoolerModel[] = [...BASE_COOLERS, ...EXTRA_COOLERS].sort((a, b) => a.basePrice - b.basePrice);
+
+const BASE_POWER: PowerModel[] = [
   { id: "psu-500",    name: "500W PSU",         tier: "basic",    capacity: 0.5,  basePrice: 0.008, color: "var(--neon-blue)" },
   { id: "psu-850",    name: "850W Bronze",      tier: "basic",    capacity: 0.85, basePrice: 0.04,  color: "var(--neon-blue)" },
   { id: "psu-1200",   name: "1200W Gold",       tier: "standard", capacity: 1.2,  basePrice: 0.25,  color: "var(--neon-cyan)" },
@@ -115,6 +120,8 @@ export const POWER_MODELS: PowerModel[] = [
   { id: "psu-fusion", name: "Fusion Cell",      tier: "elite",    capacity: 28,   basePrice: 700,   color: "var(--neon-orange)" },
   { id: "psu-zpe",    name: "ZPE Conduit",      tier: "mythic",   capacity: 80,   basePrice: 4200,  color: "var(--neon-green)" },
 ];
+
+export const POWER_MODELS: PowerModel[] = [...BASE_POWER, ...EXTRA_POWER].sort((a, b) => a.basePrice - b.basePrice);
 
 export const ACHIEVEMENTS: Achievement[] = [
   { id: "a-own-5",    name: "Rookie Rigger",  desc: "Own 5 GPUs",            metric: "owned",       target: 5,    reward: { tokens: 1,  cosmetic: "skin-frame-bronze" }, icon: "▦" },

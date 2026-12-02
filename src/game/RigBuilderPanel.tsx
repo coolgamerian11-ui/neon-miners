@@ -1,10 +1,11 @@
 import { PART_CATS, PARTS, MAX_RIGS, benchComplete, partOf, rigBonus, type Bench, type BuiltRig, type PartCat } from "./rigs";
 
-const TIER_COLORS = ["#6a7a8a", "#3aa0ff", "#b060ff", "#ff9a30", "#40ff90"];
+const BASE_COLORS = ["#6a7a8a", "#3aa0ff", "#b060ff", "#ff9a30", "#40ff90"];
+const tierColor = (t: number) => BASE_COLORS[t < 5 ? t : Math.min(4, Math.floor((t - 5) / 10))]!;
 const fmt = (n: number) => (n >= 1 ? n.toFixed(2) : n.toFixed(3));
 
 function PartSprite({ cat, tier, size = 28 }: { cat: PartCat; tier: number; size?: number }) {
-  const c = TIER_COLORS[tier];
+  const c = tierColor(tier);
   const px: Record<PartCat, string[]> = {
     motherboard: ["gggggggg", "gccgsssg", "gccgsssg", "gggggggg", "gmmmmmmg", "gggggggg"],
     cpu: ["s.s.s.s.", "gggggggg", "gccccccg", "gccccccg", "gggggggg", "s.s.s.s."],
@@ -40,7 +41,7 @@ export function RigBuilderPanel({ btc, bench, rigs, onBuyPart, onAssemble }:
                 {t != null ? <PartSprite cat={c.id} tier={t} /> : <span className="font-pixel text-[12px] text-muted-foreground w-7 text-center">{c.icon}</span>}
                 <div className="min-w-0">
                   <div className="font-pixel text-[8px] text-muted-foreground">{c.label}</div>
-                  <div className="font-mono-pixel text-[12px] truncate" style={{ color: t != null ? TIER_COLORS[t] : undefined }}>
+                  <div className="font-mono-pixel text-[12px] truncate" style={{ color: t != null ? tierColor(t) : undefined }}>
                     {t != null ? partOf(c.id, t).name : "empty"}
                   </div>
                 </div>
@@ -80,7 +81,7 @@ export function RigBuilderPanel({ btc, bench, rigs, onBuyPart, onAssemble }:
             <div key={p.name} className="metal-panel p-2 flex items-center gap-2">
               <PartSprite cat={p.cat} tier={p.tier} />
               <div className="flex-1 min-w-0">
-                <div className="font-pixel text-[9px] truncate" style={{ color: TIER_COLORS[p.tier] }}>{p.name}</div>
+                <div className="font-pixel text-[9px] truncate" style={{ color: tierColor(p.tier) }}>{p.name}</div>
                 <div className="font-mono-pixel text-[11px] text-muted-foreground">+{(p.bonus * 100).toFixed(1)}%</div>
               </div>
               <div className="font-pixel text-[10px] btc-text">₿{fmt(p.price)}</div>

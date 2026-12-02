@@ -1,3 +1,4 @@
+import { extraPartNames } from "./expansion";
 export type PartCat = "motherboard" | "cpu" | "ram" | "psu";
 export const PART_CATS: { id: PartCat; label: string; icon: string }[] = [
   { id: "motherboard", label: "Motherboard", icon: "▦" },
@@ -11,8 +12,10 @@ const NAMES: Record<PartCat, string[]> = {
   ram: ["4GB DDR3", "16GB DDR4", "32GB DDR5", "128GB DDR5 RGB", "1TB HoloRAM"],
   psu: ["300W Bronze", "650W Gold", "1000W Platinum", "1600W Titanium", "Fusion Cell"],
 };
-const PRICES = [0.01, 0.12, 1.5, 18, 220];
-const BONUS = [0.01, 0.025, 0.06, 0.15, 0.4];
+for (const c of PART_CATS) NAMES[c.id].push(...extraPartNames(c.id));
+// First 5 tiers are hand-tuned; extra tiers keep scaling price ~1.6x and bonus ~1.25x per tier.
+const PRICES = [0.01, 0.12, 1.5, 18, 220, ...Array.from({ length: 50 }, (_, i) => Number((300 * 1.6 ** i).toPrecision(3)))];
+const BONUS = [0.01, 0.025, 0.06, 0.15, 0.4, ...Array.from({ length: 50 }, (_, i) => Number((0.45 * 1.25 ** i).toPrecision(3)))];
 
 export interface Part { cat: PartCat; tier: number; name: string; price: number; bonus: number }
 export const PARTS: Part[] = PART_CATS.flatMap(c =>
