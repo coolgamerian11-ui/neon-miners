@@ -7,6 +7,10 @@ import { ShelvesPanel, CoolersPanel, GeneratorsPanel, AchievementsPanel, Cosmeti
 import { InventoryDock } from "./InventoryDock";
 import { firstGearSlot, upgradeCost } from "./hardware";
 import { SavePanel } from "./SavePanel";
+import { RigBuilderPanel } from "./RigBuilderPanel";
+import { EventBanner } from "./EventBanner";
+import { rigMultiplier, partOf, benchComplete, MAX_RIGS, type Bench, type BuiltRig, type PartCat } from "./rigs";
+import { rollEvent, eventIncomeMult, HACK_LOSS, type GameEvent } from "./events";
 
 const fmtBtc = (n: number) => {
   if (n >= 1000) return n.toFixed(2);
@@ -48,6 +52,8 @@ interface SaveState {
   achievementsClaimed: Record<string, boolean>;
   cosmeticsUnlocked: Record<string, boolean>;
   tokens: number;
+  bench?: Bench;
+  rigs?: BuiltRig[];
   shelfTypes?: ShelfType[];
   cosmeticsEquipped?: CosmeticsEquipped;
 }
@@ -87,6 +93,10 @@ export function Coinminers() {
   const [achievementsClaimed, setAchievementsClaimed] = useState<Record<string, boolean>>({});
   const [cosmeticsUnlocked, setCosmeticsUnlocked] = useState<Record<string, boolean>>({});
   const [tokens, setTokens] = useState<number>(0);
+  const [bench, setBench] = useState<Bench>({});
+  const [rigs, setRigs] = useState<BuiltRig[]>([]);
+  const [gameEvent, setGameEvent] = useState<GameEvent | null>(null);
+  const nextEventRef = useRef(0);
   const [shelfTypes, setShelfTypes] = useState<ShelfType[]>(["standard", "standard"]);
   const [cosmeticsEquipped, setCosmeticsEquipped] = useState<CosmeticsEquipped>({});
   const [carry, setCarry] = useState<Carry | null>(null);
@@ -234,7 +244,7 @@ export function Coinminers() {
     }
     if (perShelf.length === 0) totalHash = 0;
     const avgHeat = perShelf.length ? heat / perShelf.length : 20;
-    const btcPerSec = (totalHash * 0.00003 + 0.000005) * rewardMult;
+    const btcPerSec = (totalHash * 0.00003 + 0.000005) * rewardMult * rigMultiplier(rigs) * eventIncomeMult(gameEvent);
     const efficiency = powerDemand > 0 ? Math.min(100, (totalHash / powerDemand) * 6) : 0;
     const totalSupplied = powers.reduce((acc, p) => {
       if (p.shelf == null) return acc;
@@ -242,7 +252,26 @@ export function Coinminers() {
       return acc + (pm?.capacity ?? 0);
     }, 0);
     return { finalHash: totalHash, finalPower: powerDemand, finalHeat: avgHeat, btcPerSec, efficiency, totalSupplied };
-  }, [owned, upgrades, facilityMult, prestigeMult, coolers, powers]);
+  }, [owned, upgrades, facilityMult, prestigeMult, coolers, powers, rigs, gameEvent]);
+
+  // Random events
+  useEffect(() => {
+    if (!hydrated) return;
+    nextEventRef.current = Date.now() + 60_000 + Math.random() * 90_000;
+    const t = setInterval(() => {
+      const now = Date.now();
+      setGameEvent(ev => {
+        if (ev) {
+          if (now < ev.endsAt) return ev;
+          if (ev.kind === "hack") setBtc(b => b * (1 - HACK_LOSS));
+          nextEventRef.current = now + 60_000 + Math.random() * 90_000;
+          return null;
+        }
+        return now >= nextEventRef.current ? rollEvent(now) : null;
+      });
+    }, 1000);
+    return () => clearInterval(t);
+  }, [hydrated]);
 
   // Idle income
   useEffect(() => {
@@ -283,6 +312,8 @@ export function Coinminers() {
       if (saved.achievementsClaimed) setAchievementsClaimed(saved.achievementsClaimed);
       if (saved.cosmeticsUnlocked) setCosmeticsUnlocked(saved.cosmeticsUnlocked);
       if (saved.tokens != null) setTokens(saved.tokens);
+      if (saved.bench) setBench(saved.bench);
+      if (saved.rigs) setRigs(saved.rigs);
       // Migrations: pad/repair shelfTypes; default cosmeticsEquipped
       const sCount = saved.shelves ?? 2;
       const t = (saved.shelfTypes ?? []).slice(0, sCount);
@@ -317,7 +348,7 @@ export function Coinminers() {
           btc, owned, upgrades, facility, shelves, research, claimed,
           prestige, totalEarned, lastDaily, dailyStreak, lastPlayed: Date.now(),
           coolers, powers, achievementsClaimed, cosmeticsUnlocked, tokens,
-          shelfTypes, cosmeticsEquipped,
+          shelfTypes, cosmeticsEquipped, bench, rigs,
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(data));
       } catch {}
@@ -325,7 +356,7 @@ export function Coinminers() {
     const t = setInterval(save, 4000);
     window.addEventListener("beforeunload", save);
     return () => { clearInterval(t); save(); window.removeEventListener("beforeunload", save); };
-  }, [hydrated, btc, owned, upgrades, facility, shelves, research, claimed, prestige, totalEarned, lastDaily, dailyStreak, coolers, powers, achievementsClaimed, cosmeticsUnlocked, tokens, shelfTypes, cosmeticsEquipped]);
+  }, [hydrated, btc, owned, upgrades, facility, shelves, research, claimed, prestige, totalEarned, lastDaily, dailyStreak, coolers, powers, achievementsClaimed, cosmeticsUnlocked, tokens, shelfTypes, cosmeticsEquipped, bench, rigs]);
 
   // Market ticker fluctuation
   useEffect(() => {
@@ -387,6 +418,25 @@ export function Coinminers() {
     setBtc(b => b - cost);
     setUpgrades(u2 => ({ ...u2, [id]: lvl + 1 }));
     triggerShake();
+  }
+
+  function buyPart(cat: PartCat, tier: number) {
+    const p = partOf(cat, tier);
+    if (btc < p.price || bench[cat] === tier) return;
+    const old = bench[cat];
+    setBtc(b => b - p.price + (old != null ? partOf(cat, old).price * 0.5 : 0));
+    setBench(bn => ({ ...bn, [cat]: tier }));
+  }
+  function assembleRig() {
+    if (!benchComplete(bench) || rigs.length >= MAX_RIGS) return;
+    const parts = bench;
+    setRigs(rs => [...rs, { id: `r${Date.now()}`, parts }]);
+    setBench({});
+    triggerShake();
+  }
+  function handleEventAction() {
+    nextEventRef.current = Date.now() + 60_000 + Math.random() * 90_000;
+    setGameEvent(null);
   }
 
   function buyCooler(modelId: string) {
@@ -704,6 +754,8 @@ export function Coinminers() {
             <MissionsPanel btc={btc} owned={owned.length} hashrate={stats.finalHash} upgradesCount={Object.values(upgrades).reduce((a,b)=>a+b,0)} claimed={claimed} onClaim={claimMission} />
           ) : tab === "prestige" ? (
             <PrestigePanel prestige={prestige} totalEarned={totalEarned} onPrestige={doPrestige} onReset={resetSave} />
+          ) : tab === "rigs" ? (
+            <RigBuilderPanel btc={btc} bench={bench} rigs={rigs} onBuyPart={buyPart} onAssemble={assembleRig} />
           ) : tab === "saves" ? (
             <SavePanel saveKey={SAVE_KEY} />
           ) : tab === "daily" ? (
@@ -737,6 +789,8 @@ export function Coinminers() {
         <span className="text-neon-cyan">POOL: NeonPool</span>
         <span className="ml-auto text-muted-foreground">CPU 22% · MEM 1.4G · UPTIME 04:21:55</span>
       </div>
+
+      <EventBanner event={gameEvent} onAction={handleEventAction} />
 
       {/* Offline earnings popup */}
       {offlineEarn !== null && (

@@ -89,6 +89,7 @@ export const SIDEBAR = [
   { id: "cosmetics", label: "Cosmetics",   icon: "◆" },
   { id: "daily",     label: "Daily",       icon: "◉" },
   { id: "saves",     label: "Saves",       icon: "▤" },
+  { id: "rigs",      label: "Rig Builder", icon: "⚒" },
 ] as const;
 
 export const COOLER_MODELS: CoolerModel[] = [

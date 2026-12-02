@@ -2,3 +2,5 @@
 
 - Share native-grid sprite frames across hardware and scenery, and use CSS frame timing for effects so animations stay crisp without React updates per frame.
 - Keep placement, thermal damage, and mining calculations in browser-safe pure rules shared by gameplay and tests; explicit GPU shelf/slot coordinates prevent heat and gear from shifting when hardware is removed.
+# Gameplay systems
+- Rig-part and random-event rules live in pure src/game/rigs.ts and events.ts with bun tests (`bun test src/game`), so balance stays testable outside React.
