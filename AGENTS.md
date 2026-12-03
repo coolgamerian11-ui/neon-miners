@@ -4,3 +4,5 @@
 - Keep placement, thermal damage, and mining calculations in browser-safe pure rules shared by gameplay and tests; explicit GPU shelf/slot coordinates prevent heat and gear from shifting when hardware is removed.
 # Gameplay systems
 - Rig-part and random-event rules live in pure src/game/rigs.ts and events.ts with bun tests (`bun test src/game`), so balance stays testable outside React.
+
+- Generate expanded hardware catalogs in browser-safe expansion.ts with stable IDs and append rig tiers without renumbering existing tiers, so saved equipment remains compatible.

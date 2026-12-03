@@ -19,7 +19,12 @@ const BONUS = [0.01, 0.025, 0.06, 0.15, 0.4, ...Array.from({ length: 50 }, (_, i
 
 export interface Part { cat: PartCat; tier: number; name: string; price: number; bonus: number }
 export const PARTS: Part[] = PART_CATS.flatMap(c =>
-  NAMES[c.id].map((name, tier) => ({ cat: c.id, tier, name, price: PRICES[tier]!, bonus: BONUS[tier]! })));
+  NAMES[c.id].map((name, tier) => {
+    const price = PRICES[tier];
+    const bonus = BONUS[tier];
+    if (price === undefined || bonus === undefined) throw new Error("Missing rig tier stats");
+    return { cat: c.id, tier, name, price, bonus };
+  }));
 
 export type Bench = Partial<Record<PartCat, number>>;
 export interface BuiltRig { id: string; parts: Record<PartCat, number> }
@@ -27,7 +32,11 @@ export const MAX_RIGS = 8;
 /** Matching all four parts at the same tier gives this extra bonus factor. */
 export const MATCHED_SET_FACTOR = 1.5;
 
-export const partOf = (cat: PartCat, tier: number) => PARTS.find(p => p.cat === cat && p.tier === tier)!;
+export const partOf = (cat: PartCat, tier: number): Part => {
+  const part = PARTS.find(p => p.cat === cat && p.tier === tier);
+  if (!part) throw new Error(`Unknown ${cat} tier: ${tier}`);
+  return part;
+};
 export const benchComplete = (b: Bench): b is Record<PartCat, number> => PART_CATS.every(c => b[c.id] != null);
 
 export function rigBonus(parts: Record<PartCat, number>) {

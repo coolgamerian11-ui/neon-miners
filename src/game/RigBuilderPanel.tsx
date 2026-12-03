@@ -1,8 +1,8 @@
 import { PART_CATS, PARTS, MAX_RIGS, benchComplete, partOf, rigBonus, type Bench, type BuiltRig, type PartCat } from "./rigs";
 
-const BASE_COLORS = ["#6a7a8a", "#3aa0ff", "#b060ff", "#ff9a30", "#40ff90"];
-const tierColor = (t: number) => BASE_COLORS[t < 5 ? t : Math.min(4, Math.floor((t - 5) / 10))]!;
-const fmt = (n: number) => (n >= 1 ? n.toFixed(2) : n.toFixed(3));
+const BASE_COLORS = ["var(--muted-foreground)", "var(--neon-blue)", "var(--neon-purple)", "var(--neon-orange)", "var(--neon-green)"];
+const tierColor = (t: number) => BASE_COLORS[t < 5 ? t : Math.min(4, Math.floor((t - 5) / 10))] ?? "var(--muted-foreground)";
+const fmt = (n: number) => (n >= 1e6 ? n.toExponential(2) : n >= 1 ? n.toFixed(2) : n.toFixed(3));
 
 function PartSprite({ cat, tier, size = 28 }: { cat: PartCat; tier: number; size?: number }) {
   const c = tierColor(tier);
