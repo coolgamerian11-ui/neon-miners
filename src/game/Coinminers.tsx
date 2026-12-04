@@ -11,6 +11,7 @@ import { RigBuilderPanel } from "./RigBuilderPanel";
 import { EventBanner } from "./EventBanner";
 import { rigMultiplier, partOf, benchComplete, MAX_RIGS, type Bench, type BuiltRig, type PartCat } from "./rigs";
 import { rollEvent, eventIncomeMult, HACK_LOSS, type GameEvent } from "./events";
+import { miningBtcPerSecond } from "./economy";
 
 const fmtBtc = (n: number) => {
   if (n >= 1000) return n.toFixed(2);
@@ -244,7 +245,7 @@ export function Coinminers() {
     }
     if (perShelf.length === 0) totalHash = 0;
     const avgHeat = perShelf.length ? heat / perShelf.length : 20;
-    const btcPerSec = (totalHash * 0.00003 + 0.000005) * rewardMult * rigMultiplier(rigs) * eventIncomeMult(gameEvent);
+    const btcPerSec = miningBtcPerSecond(totalHash, rewardMult, rigMultiplier(rigs), eventIncomeMult(gameEvent));
     const efficiency = powerDemand > 0 ? Math.min(100, (totalHash / powerDemand) * 6) : 0;
     const totalSupplied = powers.reduce((acc, p) => {
       if (p.shelf == null) return acc;

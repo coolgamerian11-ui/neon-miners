@@ -4,3 +4,7 @@
 # Catalog expansion
 - [x] Add 50 GPUs, coolers, generators, CPUs, RAM, PSUs, and motherboard options.
 - [x] Verify expanded catalogs in the shops and test counts and saved-tier compatibility.
+
+# Facility scenery and pacing
+- [ ] Give all 50 expanded facilities distinct animated pixel-art scenery.
+- [ ] Make BTC income moderately harder and verify the new rates.
