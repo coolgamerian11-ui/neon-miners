@@ -47,7 +47,7 @@ export const GPU_MODELS: GpuModel[] = [...BASE_GPUS, ...EXTRA_GPUS, ...MEGA_ASIC
 export const ASIC_GPU_IDS = new Set<string>([
   "asic-s19", "asic-s21", "fpga-x", "plasma", "qubit", "tachyon", "omega", "void", "nova", "singularity", ...EXTRA_ASIC_IDS, ...MEGA_ASICS.map(g => g.id),
 ]);
-export const ASIC_SHELF_BASE_COST = 0.2;
+export const ASIC_SHELF_BASE_COST = 0.05;
 
 
 export const UPGRADES: Upgrade[] = [

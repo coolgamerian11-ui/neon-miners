@@ -1,11 +1,11 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { GPU_MODELS, UPGRADES, FACILITIES, SIDEBAR, COOLER_MODELS, POWER_MODELS, ACHIEVEMENTS, ASIC_GPU_IDS, ASIC_SHELF_BASE_COST } from "./data";
+import { GPU_MODELS, UPGRADES, FACILITIES, SIDEBAR, COOLER_MODELS, POWER_MODELS, ACHIEVEMENTS, ASIC_GPU_IDS } from "./data";
 import type { OwnedGpu, OwnedCooler, OwnedPower, ShelfType, CosmeticsEquipped, Carry } from "./types";
 import { PixelGpu } from "./PixelGpu";
 import { RoomScene } from "./RoomScene";
 import { ShelvesPanel, CoolersPanel, GeneratorsPanel, AchievementsPanel, CosmeticsPanel, COSMETIC_CATALOG } from "./NewPanels";
 import { InventoryDock } from "./InventoryDock";
-import { firstGearSlot, upgradeCost } from "./hardware";
+import { firstGearSlot, upgradeCost, shelfCostFor, asicShelfCostFor } from "./hardware";
 import { SavePanel } from "./SavePanel";
 import { RigBuilderPanel } from "./RigBuilderPanel";
 import { EventBanner } from "./EventBanner";
@@ -110,8 +110,8 @@ export function Coinminers() {
   const currentFacility = FACILITIES.find(f => f.id === facility)!;
   const maxShelves = Math.floor(currentFacility.capacity / 4);
   const shelfCapacity = Math.min(shelves * 4, currentFacility.capacity);
-  const shelfCost = 0.02 * Math.pow(1.8, shelves - 2);
-  const asicShelfCost = ASIC_SHELF_BASE_COST * Math.pow(1.65, shelves - 2);
+  const shelfCost = shelfCostFor(shelves);
+  const asicShelfCost = asicShelfCostFor(shelves);
   const facilityMult = currentFacility.mult ?? 1;
   const prestigeMult = 1 + prestige * 0.25;
 

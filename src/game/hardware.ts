@@ -1,10 +1,19 @@
-import { ASIC_GPU_IDS, COOLER_MODELS, GPU_MODELS, POWER_MODELS } from "./data";
+import { ASIC_GPU_IDS, ASIC_SHELF_BASE_COST, COOLER_MODELS, GPU_MODELS, POWER_MODELS } from "./data";
 import type { OwnedGpu, OwnedCooler, OwnedPower, ShelfType } from "./types";
 
 export const SHUTDOWN_HEAT = 85;
 export const DESTRUCTION_HEAT = 100;
 export const DAMAGE_PER_SECOND = 5;
 export const upgradeCost = (base: number, level: number) => base * 1.8 ** level;
+
+export const SHELF_BASE_COST = 0.005;
+export const SHELF_GROWTH = 1.35;
+export const ASIC_SHELF_GROWTH = 1.3;
+
+/** Price of the next standard shelf: cheap and only slowly steeper. */
+export const shelfCostFor = (shelves: number) => SHELF_BASE_COST * SHELF_GROWTH ** (shelves - 2);
+/** Price of the next ASIC shelf. */
+export const asicShelfCostFor = (shelves: number) => ASIC_SHELF_BASE_COST * ASIC_SHELF_GROWTH ** (shelves - 2);
 
 export function firstGearSlot(items: { shelf: number | null }[], shelves: number, occupied: OwnedGpu[] = []) {
   const free = Array.from({ length: shelves }, (_, i) => i).filter(i => !items.some(item => item.shelf === i));
