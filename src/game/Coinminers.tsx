@@ -731,6 +731,8 @@ export function Coinminers() {
           ) : tab === "gpus" ? (
             <InventoryPanel owned={owned} shelves={shelves} shelfCost={shelfCost} btc={btc}
               onBuyShelf={buyShelf} onEquip={equipGpu} onUnequip={unequipGpu} onSell={sellGpu} />
+          ) : tab === "asics" ? (
+            <ShopPanel asicOnly btc={btc} onBuy={buyGpu} capacity={shelfCapacity} owned={owned.filter(g=>g.equipped).length} stored={owned.filter(g=>!g.equipped).length} />
           ) : tab === "shop" || tab === "home" ? (
             <ShopPanel btc={btc} onBuy={buyGpu} capacity={shelfCapacity} owned={owned.filter(g=>g.equipped).length} stored={owned.filter(g=>!g.equipped).length} />
           ) : tab === "shelves" ? (
@@ -833,12 +835,12 @@ function Stat({ label, value, color }: { label: string; value: string; color: st
   );
 }
 
-function ShopPanel({ btc, onBuy, capacity, owned, stored }: { btc: number; onBuy: (id: string, e: React.MouseEvent) => void; capacity: number; owned: number; stored: number }) {
+function ShopPanel({ btc, onBuy, capacity, owned, stored, asicOnly = false }: { asicOnly?: boolean; btc: number; onBuy: (id: string, e: React.MouseEvent) => void; capacity: number; owned: number; stored: number }) {
   const full = owned >= capacity;
   return (
     <div className="p-3 space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="font-pixel text-[11px] text-neon-cyan">▶ HARDWARE SHOP</h2>
+        <h2 className="font-pixel text-[11px] text-neon-cyan">{asicOnly ? "◘ ASIC SHOP · needs ASIC shelves" : "▶ GPU SHOP"}</h2>
         <span className="font-mono-pixel text-[12px] text-muted-foreground">rigged {owned}/{capacity} · stored {stored}</span>
       </div>
       {full && (
@@ -847,7 +849,7 @@ function ShopPanel({ btc, onBuy, capacity, owned, stored }: { btc: number; onBuy
           ⚠ SHELVES FULL — new GPUs go to STORAGE
         </div>
       )}
-      {GPU_MODELS.map(m => {
+      {GPU_MODELS.filter(m => ASIC_GPU_IDS.has(m.id) === asicOnly).map(m => {
         const can = btc >= m.basePrice;
         return (
           <div key={m.id} className={`metal-panel p-2 relative overflow-hidden rarity-${m.rarity}`}>

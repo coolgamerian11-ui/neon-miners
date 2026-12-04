@@ -1,5 +1,5 @@
 // Procedurally generated extra hardware: 50 more of each kind. Pure data, no React.
-import type { CoolerModel, GearTier, GpuModel, GpuTier, PowerModel } from "./types";
+import type { CoolerModel, Facility, GearTier, GpuModel, GpuTier, PowerModel } from "./types";
 
 const pick = <T,>(a: T[], i: number): T => {
   const value = a[i % a.length];
@@ -55,3 +55,24 @@ export const extraPartNames = (cat: string) => {
   if (!words) throw new Error(`Unknown part category: ${cat}`);
   return Array.from({ length: 50 }, (_, i) => `${pick(words[0], i)} ${pick(words[1], i * 2 + 1)} ${pick(["Mk", "X", "Pro", "Ultra", "Ω"], Math.floor(i / 10))}${(i % 10) + 1}`);
 };
+
+/** Ultra-endgame ASICs, each worth 9,999,999,999,999,999+ BTC. Stable IDs. */
+const MEGA_NAMES = ["Hyperion", "Eternity", "Cosmos", "Infinity", "Godhash", "Big Bang", "Multiverse", "Apex Prime", "Celestial", "Absolute"];
+export const MEGA_ASICS: GpuModel[] = MEGA_NAMES.map((n, i) => ({
+  id: `mega-asic-${i}`, name: `${n} ASIC ${["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"][i]}`,
+  tier: "quantum", hashrate: round(5e12 * 4 ** i), power: round(10 + i * 2), heat: 20 + i * 3,
+  basePrice: 9999999999999999 * 5 ** i, color: pick(GEAR_COLORS, i), rarity: "Mythic",
+}));
+
+const FAC_PLACES = ["Orbital Ring", "Lunar Base", "Mars Colony", "Asteroid Mine", "Gas Giant Rig", "Dyson Swarm", "Nebula Forge", "Pulsar Array", "Black Hole Tap", "Galactic Core"];
+const FAC_BG = ["facility-garage", "facility-basement", "facility-warehouse", "facility-vault", "facility-datacenter", "facility-quantum", "facility-space"];
+/** 50 extra facilities after the Space Station, each pricier and stronger than the last. */
+export const EXTRA_FACILITIES: Facility[] = Array.from({ length: 50 }, (_, i) => {
+  const mult = round(25 * 1.35 ** (i + 1));
+  return {
+    id: `x-fac-${i}`, name: `${pick(FAC_PLACES, i)} ${["Mk", "X", "Pro", "Ultra", "Ω"][Math.floor(i / 10)]}${(i % 10) + 1}`,
+    desc: "A bigger, stranger mining outpost further from Earth.",
+    unlockBtc: round(200000 * 3 ** (i + 1)), capacity: 9999 + (i + 1) * 2000, mult,
+    perk: `+${Math.round((mult - 1) * 100)}% income`, bgClass: pick(FAC_BG, i),
+  };
+});

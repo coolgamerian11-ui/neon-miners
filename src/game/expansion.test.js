@@ -47,3 +47,10 @@ test("highest new rig tier calculates a finite matching-set bonus", () => {
   expect(Number.isFinite(bonus)).toBe(true);
   expect(bonus).toBeCloseTo(partOf("cpu", 54).bonus * 6);
 });
+test("mega ASICs cost at least 9,999,999,999,999,999 BTC and need ASIC shelves", async () => {
+  const { MEGA_ASICS, EXTRA_FACILITIES } = await import("./expansion");
+  const { FACILITIES } = await import("./data");
+  for (const g of MEGA_ASICS) { expect(g.basePrice).toBeGreaterThanOrEqual(9999999999999999); expect(ASIC_GPU_IDS.has(g.id)).toBe(true); }
+  expect(EXTRA_FACILITIES).toHaveLength(50);
+  expect(new Set(FACILITIES.map(f => f.id)).size).toBe(FACILITIES.length);
+});

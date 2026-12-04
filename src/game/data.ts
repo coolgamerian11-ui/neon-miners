@@ -1,4 +1,4 @@
-import { EXTRA_ASIC_IDS, EXTRA_COOLERS, EXTRA_GPUS, EXTRA_POWER } from "./expansion";
+import { EXTRA_ASIC_IDS, EXTRA_COOLERS, EXTRA_FACILITIES, EXTRA_GPUS, EXTRA_POWER, MEGA_ASICS } from "./expansion";
 import type { GpuModel, Upgrade, Facility, CoolerModel, PowerModel, Achievement } from "./types";
 
 export const RARITY_META: Record<string, { color: string; glow: string; label: string }> = {
@@ -42,10 +42,10 @@ const BASE_GPUS: GpuModel[] = [
 ];
 
 /** GPUs that require an ASIC shelf (dedicated industrial mounts). */
-export const GPU_MODELS: GpuModel[] = [...BASE_GPUS, ...EXTRA_GPUS].sort((a, b) => a.basePrice - b.basePrice);
+export const GPU_MODELS: GpuModel[] = [...BASE_GPUS, ...EXTRA_GPUS, ...MEGA_ASICS].sort((a, b) => a.basePrice - b.basePrice);
 
 export const ASIC_GPU_IDS = new Set<string>([
-  "asic-s19", "asic-s21", "fpga-x", "plasma", "qubit", "tachyon", "omega", "void", "nova", "singularity", ...EXTRA_ASIC_IDS,
+  "asic-s19", "asic-s21", "fpga-x", "plasma", "qubit", "tachyon", "omega", "void", "nova", "singularity", ...EXTRA_ASIC_IDS, ...MEGA_ASICS.map(g => g.id),
 ]);
 export const ASIC_SHELF_BASE_COST = 0.2;
 
@@ -67,7 +67,7 @@ export const UPGRADES: Upgrade[] = [
   { id: "fusion", name: "Fusion Reactor",    desc: "-20% power draw per level",             basePrice: 500,  bonus: 0.20, max: 10, icon: "◉" },
 ];
 
-export const FACILITIES: Facility[] = [
+const BASE_FACILITIES: Facility[] = [
   { id: "garage",     name: "Garage",            desc: "Cramped & dusty. Where every empire begins.", unlockBtc: 0,      capacity: 16,  mult: 1.0, perk: "+0% bonus — starter rig",                bgClass: "facility-garage" },
   { id: "basement",   name: "Basement Farm",     desc: "Concrete bunker, louder fans.",               unlockBtc: 2,      capacity: 40,  mult: 1.5, perk: "+50% income · cooler ambient",            bgClass: "facility-basement" },
   { id: "warehouse",  name: "Warehouse",         desc: "Industrial rows, forklifts, cold air.",       unlockBtc: 25,     capacity: 120, mult: 2.2, perk: "+120% income · bulk shelves",             bgClass: "facility-warehouse" },
@@ -77,9 +77,13 @@ export const FACILITIES: Facility[] = [
   { id: "space",      name: "Space Station Hub", desc: "Zero-g servers orbiting Earth.",              unlockBtc: 200000, capacity: 9999,mult: 25.0,perk: "+2400% income · solar + zero-g cooling",  bgClass: "facility-space" },
 ];
 
+export const FACILITIES: Facility[] = [...BASE_FACILITIES, ...EXTRA_FACILITIES];
+
 export const SIDEBAR = [
   { id: "home",      label: "Home",        icon: "⌂" },
   { id: "gpus",      label: "GPUs",        icon: "▦" },
+  { id: "asics",     label: "ASICs",       icon: "◘" },
+  { id: "rigs",      label: "Rig Builder", icon: "⚒" },
   { id: "shelves",   label: "Shelves",     icon: "▥" },
   { id: "coolers",   label: "Coolers",     icon: "❄" },
   { id: "generators",label: "Generators",  icon: "⚡" },
@@ -92,7 +96,6 @@ export const SIDEBAR = [
   { id: "cosmetics", label: "Cosmetics",   icon: "◆" },
   { id: "daily",     label: "Daily",       icon: "◉" },
   { id: "saves",     label: "Saves",       icon: "▤" },
-  { id: "rigs",      label: "Rig Builder", icon: "⚒" },
 ] as const;
 
 const BASE_COOLERS: CoolerModel[] = [
