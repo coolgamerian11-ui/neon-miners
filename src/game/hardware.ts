@@ -20,10 +20,14 @@ export function firstGearSlot(items: { shelf: number | null }[], shelves: number
   return free.find(i => occupied.some(g => g.equipped && g.shelf === i)) ?? free[0] ?? null;
 }
 
+export function shelfAcceptsMiner(shelfType: ShelfType, modelId: string): boolean {
+  return shelfType === (ASIC_GPU_IDS.has(modelId) ? "asic" : "standard");
+}
+
 export function findGpuSlot(owned: OwnedGpu[], modelId: string, shelfTypes: ShelfType[]) {
-  const kind = ASIC_GPU_IDS.has(modelId) ? "asic" : "standard";
   for (let shelf = 0; shelf < shelfTypes.length; shelf++) {
-    if (shelfTypes[shelf] !== kind) continue;
+    const shelfType = shelfTypes[shelf];
+    if (!shelfType || !shelfAcceptsMiner(shelfType, modelId)) continue;
     for (let slot = 0; slot < 4; slot++) {
       if (!owned.some(g => g.equipped && g.shelf === shelf && g.slot === slot)) return { shelf, slot };
     }
@@ -36,8 +40,7 @@ export function migrateGpuSlots(owned: OwnedGpu[], shelfTypes: ShelfType[]) {
   for (const gpu of owned) {
     const g = { ...gpu, damage: Math.max(0, Math.min(100, gpu.damage ?? 0)) };
     if (!g.equipped) { placed.push(g); continue; }
-    const kind = ASIC_GPU_IDS.has(g.modelId) ? "asic" : "standard";
-    const valid = g.shelf != null && g.slot != null && shelfTypes[g.shelf] === kind && g.slot >= 0 && g.slot < 4 &&
+    const valid = g.shelf != null && g.slot != null && shelfAcceptsMiner(shelfTypes[g.shelf] ?? "standard", g.modelId) && g.slot >= 0 && g.slot < 4 &&
       !placed.some(p => p.equipped && p.shelf === g.shelf && p.slot === g.slot);
     const target = valid ? { shelf: g.shelf, slot: g.slot } : findGpuSlot(placed, g.modelId, shelfTypes);
     placed.push(target ? { ...g, ...target } : { ...g, equipped: false, shelf: undefined, slot: undefined });

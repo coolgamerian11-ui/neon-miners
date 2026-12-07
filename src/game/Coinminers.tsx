@@ -5,7 +5,7 @@ import { PixelGpu } from "./PixelGpu";
 import { RoomScene } from "./RoomScene";
 import { ShelvesPanel, CoolersPanel, GeneratorsPanel, AchievementsPanel, CosmeticsPanel, COSMETIC_CATALOG } from "./NewPanels";
 import { InventoryDock } from "./InventoryDock";
-import { firstGearSlot, upgradeCost, shelfCostFor, asicShelfCostFor } from "./hardware";
+import { firstGearSlot, upgradeCost, shelfCostFor, asicShelfCostFor, findGpuSlot, migrateGpuSlots, shelfAcceptsMiner } from "./hardware";
 import { SavePanel } from "./SavePanel";
 import { RigBuilderPanel } from "./RigBuilderPanel";
 import { EventBanner } from "./EventBanner";
@@ -73,7 +73,7 @@ export function Coinminers() {
   const [hydrated, setHydrated] = useState(false);
   const [btc, setBtc] = useState<number>(0.05);
   const [owned, setOwned] = useState<OwnedGpu[]>([
-    { id: "g1", modelId: "gtx750", equipped: true },
+    { id: "g1", modelId: "gtx750", equipped: true, shelf: 0, slot: 0 },
   ]);
   const [upgrades, setUpgrades] = useState<Record<string, number>>({});
   const [facility, setFacility] = useState<string>("garage");
@@ -380,9 +380,8 @@ export function Coinminers() {
     if (btc < m.basePrice) return;
     setBtc(b => b - m.basePrice);
     setOwned(o => {
-      const equippedCount = o.filter(x => x.equipped).length;
-      const canEquip = equippedCount < shelfCapacity;
-      return [...o, { id: `g${Date.now()}-${Math.random()}`, modelId, equipped: canEquip }];
+      const target = findGpuSlot(o, modelId, shelfTypes);
+      return [...o, { id: `g${Date.now()}-${Math.random()}`, modelId, equipped: target !== null, ...(target ?? {}) }];
     });
     if (e) {
       const id = ++floatId.current;
@@ -392,13 +391,15 @@ export function Coinminers() {
   }
 
   function unequipGpu(id: string) {
-    setOwned(o => o.map(g => g.id === id ? { ...g, equipped: false } : g));
+    setOwned(o => o.map(g => g.id === id ? { ...g, equipped: false, shelf: undefined, slot: undefined } : g));
   }
   function equipGpu(id: string) {
     setOwned(o => {
-      const equippedCount = o.filter(x => x.equipped).length;
-      if (equippedCount >= shelfCapacity) return o;
-      return o.map(g => g.id === id ? { ...g, equipped: true } : g);
+      const gpu = o.find(g => g.id === id);
+      if (!gpu) return o;
+      const target = findGpuSlot(o, gpu.modelId, shelfTypes);
+      if (!target) return o;
+      return o.map(g => g.id === id ? { ...g, equipped: true, ...target } : g);
     });
   }
   function sellGpu(id: string) {
@@ -486,10 +487,7 @@ export function Coinminers() {
 
   // ─── Carry / shelf-slot click handlers ─────────────────────────
   function handleSlotClick(shelfIdx: number, slotIdx: number) {
-    // Get GPU at this slot, if any
-    const equipped = owned.filter(g => g.equipped);
-    const flatIdx = shelfIdx * 4 + slotIdx;
-    const existing = equipped[flatIdx];
+    const existing = owned.find(g => g.equipped && g.shelf === shelfIdx && g.slot === slotIdx);
     const sType: ShelfType = shelfTypes[shelfIdx] ?? "standard";
 
     if (carry?.kind === "gpu") {
@@ -497,19 +495,14 @@ export function Coinminers() {
       if (!g || g.equipped) { setCarry(null); return; }
       const m = GPU_MODELS.find(x => x.id === g.modelId);
       if (!m) { setCarry(null); return; }
-      const isAsicGpu = ASIC_GPU_IDS.has(m.id);
-      // Shelf-type compatibility
-      if (sType === "asic" && !isAsicGpu) return; // asic shelves only accept asic
-      if (sType === "standard" && isAsicGpu) return; // asic GPUs need asic shelf
-      // Capacity check
-      if (equipped.length >= shelfCapacity) return;
-      setOwned(o => o.map(x => x.id === g.id ? { ...x, equipped: true } : x));
+      if (existing || !shelfAcceptsMiner(sType, m.id)) return;
+      setOwned(o => o.map(x => x.id === g.id ? { ...x, equipped: true, shelf: shelfIdx, slot: slotIdx } : x));
       setCarry(null);
       return;
     }
     // No carry → click occupied slot to remove (back to inventory)
     if (!carry && existing) {
-      setOwned(o => o.map(x => x.id === existing.id ? { ...x, equipped: false } : x));
+      setOwned(o => o.map(x => x.id === existing.id ? { ...x, equipped: false, shelf: undefined, slot: undefined } : x));
     }
   }
   function handleCoolerSlotClick(shelfIdx: number) {
