@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { EXTRA_GPUS, EXTRA_COOLERS, EXTRA_POWER, EXTRA_ASIC_IDS } from "./expansion";
 import { GPU_MODELS, COOLER_MODELS, POWER_MODELS, ASIC_GPU_IDS } from "./data";
 import { PARTS, partOf, rigBonus } from "./rigs";
+import { getExpandedFacilityScene, getExpandedFacilityVisuals } from "./FacilityScenery";
 
 for (const [label, extras, catalog] of [
   ["GPUs", EXTRA_GPUS, GPU_MODELS],
@@ -53,4 +54,14 @@ test("mega ASICs cost at least 9,999,999,999,999,999 BTC and need ASIC shelves",
   for (const g of MEGA_ASICS) { expect(g.basePrice).toBeGreaterThanOrEqual(9999999999999999); expect(ASIC_GPU_IDS.has(g.id)).toBe(true); }
   expect(EXTRA_FACILITIES).toHaveLength(50);
   expect(new Set(FACILITIES.map(f => f.id)).size).toBe(FACILITIES.length);
+});
+
+test("all 50 expanded facilities have distinct scenery and visual identities", async () => {
+  const { EXTRA_FACILITIES } = await import("./expansion");
+  const labels = EXTRA_FACILITIES.map(f => getExpandedFacilityVisuals(f.id)?.label);
+  expect(new Set(labels).size).toBe(50);
+  expect(labels.every(Boolean)).toBe(true);
+  expect(EXTRA_FACILITIES.map(f => getExpandedFacilityScene(f.id)?.kind)).toEqual(
+    Array.from({ length: 50 }, (_, i) => i % 10),
+  );
 });

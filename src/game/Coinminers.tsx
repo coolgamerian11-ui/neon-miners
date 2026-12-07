@@ -11,7 +11,7 @@ import { RigBuilderPanel } from "./RigBuilderPanel";
 import { EventBanner } from "./EventBanner";
 import { rigMultiplier, partOf, benchComplete, MAX_RIGS, type Bench, type BuiltRig, type PartCat } from "./rigs";
 import { rollEvent, eventIncomeMult, HACK_LOSS, type GameEvent } from "./events";
-import { miningBtcPerSecond } from "./economy";
+import { miningBtcPerSecond, offlineBtcEarned } from "./economy";
 
 const fmtBtc = (n: number) => {
   if (n >= 1000) return n.toFixed(2);
@@ -327,7 +327,7 @@ export function Coinminers() {
           // Approximate offline earnings using saved snapshot's shape (we don't have stats yet)
           // Use a simple proxy based on owned GPUs.
           const equippedCount = (saved.owned ?? []).filter(g => g.equipped).length;
-          const earned = equippedCount * 0.0005 * dt * 0.5;
+          const earned = offlineBtcEarned(equippedCount, dt);
           if (earned > 0.0001) {
             setBtc(b => b + earned);
             setTotalEarned(t => t + earned);

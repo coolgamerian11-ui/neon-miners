@@ -6,5 +6,5 @@
 - [x] Verify expanded catalogs in the shops and test counts and saved-tier compatibility.
 
 # Facility scenery and pacing
-- [ ] Give all 50 expanded facilities distinct animated pixel-art scenery.
-- [ ] Make BTC income moderately harder and verify the new rates.
+- [x] Give all 50 expanded facilities distinct animated pixel-art scenery.
+- [x] Make BTC income moderately harder and verify the new rates.

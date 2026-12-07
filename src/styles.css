@@ -120,12 +120,19 @@
 @keyframes scan-sweep { from { top: 0; } to { top: 100%; } }
 @keyframes pulse-soft { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
 @keyframes pixel-arm { 50% { opacity: 0; } }
+@keyframes scene-orbit { to { transform: rotate(360deg); } }
+@keyframes scene-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(12px, -8px); } }
+@keyframes scene-drill { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(16px); } }
 
 .pixel-frame { animation: pixel-frame var(--frame-cycle) steps(1, end) var(--frame-offset) infinite; }
 .led-blink { animation: blink-led 1.4s steps(1, end) infinite; }
 .flicker { animation: flicker 4s steps(1, end) infinite; }
 .pulse-glow { animation: pulse-glow 2s steps(1, end) infinite; }
 .pixel-arm { animation: pixel-arm 3s steps(1, end) infinite; }
+.scene-orbit { animation: scene-orbit 24s steps(24, end) infinite; }
+.scene-drift { animation: scene-drift 6s steps(6, end) infinite; }
+.scene-drill { animation: scene-drill 1.2s steps(2, end) infinite; }
+.scene-beam { animation: scene-orbit 8s steps(16, end) infinite; }
 
 .cyber-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
 .cyber-scroll::-webkit-scrollbar-track { background: var(--metal-dark); }

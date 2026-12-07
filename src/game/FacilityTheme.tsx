@@ -1,3 +1,5 @@
+import { ExpandedFacilityDecor, getExpandedFacilityVisuals } from "./FacilityScenery";
+
 export interface FacilityVisuals {
   /** wrapper background gradient */
   background: string;
@@ -64,7 +66,7 @@ export const FACILITY_VISUALS: Record<string, FacilityVisuals> = {
 };
 
 export function getFacilityVisuals(id: string): FacilityVisuals {
-  return FACILITY_VISUALS[id] ?? FACILITY_VISUALS.garage;
+  return FACILITY_VISUALS[id] ?? getExpandedFacilityVisuals(id) ?? FACILITY_VISUALS.garage;
 }
 
 /** Per-facility decorative overlay layer (background props, foreground props). */
@@ -309,5 +311,5 @@ export function FacilityDecor({ facility }: { facility: string }) {
       </>
     );
   }
-  return null;
+  return <ExpandedFacilityDecor facility={facility} />;
 }
