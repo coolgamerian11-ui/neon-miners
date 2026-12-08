@@ -21,8 +21,6 @@ function RoomSceneInner({ owned, hashrate, heat, shelves = 2, facility = "garage
     onPowerSlotClick?: (s: number) => void;
   }) {
   const perShelf = 4;
-  const slots = shelves * perShelf;
-  const filled = owned.slice(0, slots);
   const cableThickness = Math.min(6, 2 + Math.floor(owned.length * 0.15));
   const serverBlades = Math.min(40, 8 + Math.floor(hashrate * 0.2));
   const tier: RackTier =
@@ -180,8 +178,8 @@ function RoomSceneInner({ owned, hashrate, heat, shelves = 2, facility = "garage
         style={{ scrollbarGutter: "stable" }}>
         <div className="flex flex-col gap-6 py-2 pr-2">
           {Array.from({ length: shelves }).map((_, si) => {
-            const row = filled.slice(si * perShelf, si * perShelf + perShelf);
-            const padded: (OwnedGpu | undefined)[] = Array.from({ length: perShelf }, (_, i) => row[i]);
+            const padded: (OwnedGpu | undefined)[] = Array.from({ length: perShelf }, (_, i) =>
+              owned.find(g => g.shelf === si && g.slot === i));
             const sType: ShelfType = shelfTypes[si] ?? "standard";
             const cooler = coolers.find(c => c.shelf === si) ?? null;
             const power = powers.find(p => p.shelf === si) ?? null;

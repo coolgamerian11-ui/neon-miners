@@ -193,9 +193,10 @@ export function Coinminers() {
     const equipped = owned.filter(g => g.equipped);
     // group by shelf index using order in equipped list
     const perShelf: { hash: number; power: number; heat: number }[] = [];
-    for (let i = 0; i < equipped.length; i++) {
-      const m = GPU_MODELS.find(x => x.id === equipped[i].modelId)!;
-      const s = Math.floor(i / 4);
+    for (const gpu of equipped) {
+      const m = GPU_MODELS.find(x => x.id === gpu.modelId);
+      const s = gpu.shelf;
+      if (!m || s == null) continue;
       if (!perShelf[s]) perShelf[s] = { hash: 0, power: 0, heat: 0 };
       perShelf[s].hash += m.hashrate;
       perShelf[s].power += m.power;
@@ -224,6 +225,7 @@ export function Coinminers() {
     let totalHash = 0;
     for (let s = 0; s < perShelf.length; s++) {
       const sh = perShelf[s];
+      if (!sh) continue;
       // cooler on this shelf
       const cooler = coolers.find(c => c.shelf === s);
       const cm = cooler ? COOLER_MODELS.find(x => x.id === cooler.modelId) : null;
@@ -298,7 +300,6 @@ export function Coinminers() {
     const saved = loadSave();
     if (saved) {
       if (saved.btc != null) setBtc(saved.btc);
-      if (saved.owned) setOwned(saved.owned);
       if (saved.upgrades) setUpgrades(saved.upgrades);
       if (saved.facility) setFacility(saved.facility);
       if (saved.shelves != null) setShelves(saved.shelves);
@@ -320,6 +321,7 @@ export function Coinminers() {
       const t = (saved.shelfTypes ?? []).slice(0, sCount);
       while (t.length < sCount) t.push("standard");
       setShelfTypes(t);
+      if (saved.owned) setOwned(migrateGpuSlots(saved.owned, t));
       setCosmeticsEquipped(saved.cosmeticsEquipped ?? {});
       if (saved.lastPlayed) {
         const dt = Math.min((Date.now() - saved.lastPlayed) / 1000, 8 * 3600);
@@ -723,14 +725,14 @@ export function Coinminers() {
           ) : tab === "facilities" ? (
             <FacilityPanel btc={btc} current={facility} onPick={setFacility} />
           ) : tab === "gpus" ? (
-            <InventoryPanel owned={owned} shelves={shelves} shelfCost={shelfCost} btc={btc}
+            <InventoryPanel owned={owned} shelves={shelves} shelfTypes={shelfTypes} shelfCost={shelfCost} btc={btc}
               onBuyShelf={buyShelf} onEquip={equipGpu} onUnequip={unequipGpu} onSell={sellGpu} />
           ) : tab === "asics" ? (
             <ShopPanel asicOnly btc={btc} onBuy={buyGpu} capacity={shelfCapacity} owned={owned.filter(g=>g.equipped).length} stored={owned.filter(g=>!g.equipped).length} />
           ) : tab === "shop" || tab === "home" ? (
             <ShopPanel btc={btc} onBuy={buyGpu} capacity={shelfCapacity} owned={owned.filter(g=>g.equipped).length} stored={owned.filter(g=>!g.equipped).length} />
           ) : tab === "shelves" ? (
-            <ShelvesPanel btc={btc} shelves={shelves} maxShelves={maxShelves} shelfCost={shelfCost}
+            <ShelvesPanel btc={btc} shelves={shelves} shelfTypes={shelfTypes} maxShelves={maxShelves} shelfCost={shelfCost}
               capacity={currentFacility.capacity}
               asicShelfCost={asicShelfCost}
               onBuyShelf={() => buyShelf("standard")}
@@ -957,8 +959,8 @@ function FacilityPanel({ btc, current, onPick }: { btc: number; current: string;
   );
 }
 
-function InventoryPanel({ owned, shelves: shelvesCount, shelfCost, btc, onBuyShelf, onEquip, onUnequip, onSell }:
-  { owned: OwnedGpu[]; shelves: number; shelfCost: number; btc: number; onBuyShelf: () => void;
+function InventoryPanel({ owned, shelves: shelvesCount, shelfTypes, shelfCost, btc, onBuyShelf, onEquip, onUnequip, onSell }:
+  { owned: OwnedGpu[]; shelves: number; shelfTypes: ShelfType[]; shelfCost: number; btc: number; onBuyShelf: () => void;
     onEquip: (id: string) => void; onUnequip: (id: string) => void; onSell: (id: string) => void }) {
   const equipped = owned.filter(g => g.equipped);
   const storage = owned.filter(g => !g.equipped);
@@ -966,7 +968,7 @@ function InventoryPanel({ owned, shelves: shelvesCount, shelfCost, btc, onBuyShe
   const shelves: (OwnedGpu | undefined)[][] = [];
   for (let s = 0; s < shelvesCount; s++) {
     const row: (OwnedGpu | undefined)[] = [];
-    for (let i = 0; i < 4; i++) row.push(equipped[s * 4 + i]);
+    for (let i = 0; i < 4; i++) row.push(owned.find(g => g.equipped && g.shelf === s && g.slot === i));
     shelves.push(row);
   }
   const can = btc >= shelfCost;
@@ -992,7 +994,9 @@ function InventoryPanel({ owned, shelves: shelvesCount, shelfCost, btc, onBuyShe
         <div key={ri} className="relative">
           <div className="metal-panel p-2">
             <div className="flex items-center justify-between mb-1">
-              <span className="font-pixel text-[9px] text-neon-cyan">SHELF {String(ri + 1).padStart(2, "0")}</span>
+              <span className={`font-pixel text-[9px] ${shelfTypes[ri] === "asic" ? "text-neon-orange" : "text-neon-cyan"}`}>
+                {shelfTypes[ri] === "asic" ? "◘ ASIC" : "▦ GPU"} SHELF {String(ri + 1).padStart(2, "0")}
+              </span>
               <span className="font-mono-pixel text-[11px] text-muted-foreground">{row.filter(Boolean).length}/4</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -1062,6 +1066,7 @@ function InventoryPanel({ owned, shelves: shelvesCount, shelfCost, btc, onBuyShe
             {storage.map(g => {
               const m = GPU_MODELS.find(x => x.id === g.modelId);
               if (!m) return null;
+              const noCompatibleSlot = findGpuSlot(owned, m.id, shelfTypes) === null;
               return (
                 <div key={g.id} className={`relative p-1 rarity-${m.rarity}`}
                   style={{
@@ -1075,8 +1080,10 @@ function InventoryPanel({ owned, shelves: shelvesCount, shelfCost, btc, onBuyShe
                   </div>
                   <div className="font-mono-pixel text-[10px] text-neon-cyan truncate text-center mb-1">{m.name}</div>
                   <div className="flex gap-1">
-                    <button onClick={() => onEquip(g.id)} disabled={slotsFull}
-                      className="btn-buy flex-1 px-1 py-1 font-pixel text-[8px] rounded-sm">RIG</button>
+                    <button onClick={() => onEquip(g.id)} disabled={noCompatibleSlot}
+                      className="btn-buy flex-1 px-1 py-1 font-pixel text-[8px] rounded-sm">
+                      {noCompatibleSlot ? (ASIC_GPU_IDS.has(m.id) ? "NEED ASIC SHELF" : "NEED GPU SHELF") : "RIG"}
+                    </button>
                     <button onClick={() => onSell(g.id)}
                       className="btn-cyber px-2 py-1 font-pixel text-[8px] rounded-sm text-neon-red">SELL</button>
                   </div>

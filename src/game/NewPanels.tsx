@@ -1,5 +1,5 @@
 import { COOLER_MODELS, POWER_MODELS, ACHIEVEMENTS } from "./data";
-import type { CosmeticsEquipped } from "./types";
+import type { CosmeticsEquipped, ShelfType } from "./types";
 import { PixelCooler } from "./PixelCooler";
 import { PixelGenerator } from "./PixelGenerator";
 
@@ -18,9 +18,9 @@ const TIER_COLOR: Record<string, string> = {
 };
 
 /* ---------- SHELVES ---------- */
-export function ShelvesPanel({ btc, shelves, maxShelves, shelfCost, capacity, onBuyShelf,
+export function ShelvesPanel({ btc, shelves, shelfTypes, maxShelves, shelfCost, capacity, onBuyShelf,
   asicShelfCost, onBuyAsicShelf }:
-  { btc: number; shelves: number; maxShelves: number; shelfCost: number; capacity: number;
+  { btc: number; shelves: number; shelfTypes: ShelfType[]; maxShelves: number; shelfCost: number; capacity: number;
     onBuyShelf: () => void; asicShelfCost: number; onBuyAsicShelf: () => void }) {
   const can = btc >= shelfCost && shelves < maxShelves;
   const canAsic = btc >= asicShelfCost && shelves < maxShelves;
@@ -37,11 +37,11 @@ export function ShelvesPanel({ btc, shelves, maxShelves, shelfCost, capacity, on
           <span className="font-pixel text-[14px] text-neon-cyan">{shelves} / {maxShelves}</span>
         </div>
         <div className="font-mono-pixel text-[12px] text-muted-foreground">
-          Facility cap: {capacity} GPU slots ({maxShelves} shelves)
+          {shelfTypes.filter(t => t === "standard").length} GPU-only · {shelfTypes.filter(t => t === "asic").length} ASIC-only · facility cap {capacity} slots
         </div>
       </div>
       <div className="metal-panel p-3">
-        <div className="font-pixel text-[10px] text-neon-cyan mb-1">+ STANDARD SHELF</div>
+        <div className="font-pixel text-[10px] text-neon-cyan mb-1">+ STANDARD GPU-ONLY SHELF</div>
         <div className="font-mono-pixel text-[12px] text-muted-foreground mb-3">
           Holds GTX/RTX/RX-class GPUs. 4 GPU + 1 cooler + 1 generator slot.
         </div>
@@ -54,7 +54,7 @@ export function ShelvesPanel({ btc, shelves, maxShelves, shelfCost, capacity, on
         </div>
       </div>
       <div className="metal-panel p-3" style={{ borderColor: "#caa018", boxShadow: "0 0 10px rgba(202,160,24,0.4)" }}>
-        <div className="font-pixel text-[10px] mb-1" style={{ color: "#caa018", textShadow: "0 0 4px #caa018" }}>+ ASIC SHELF</div>
+        <div className="font-pixel text-[10px] mb-1" style={{ color: "#caa018", textShadow: "0 0 4px #caa018" }}>+ ASIC-ONLY SHELF</div>
         <div className="font-mono-pixel text-[12px] text-muted-foreground mb-3">
           Reinforced industrial mount for ASIC / FPGA / Quantum miners only. Heavier frame, gold trim.
         </div>
