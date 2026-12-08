@@ -173,25 +173,35 @@ function RoomSceneInner({ owned, hashrate, heat, shelves = 2, facility = "garage
         <div className="font-pixel btc-text text-sm">₿ BITCOIN</div>
       </div>
 
-      {/* Tall vertical wall of separate shelves — scrolls if many */}
-      <div className="absolute left-[46%] right-2 top-2 bottom-20 overflow-y-auto cyber-scroll z-10"
+      {/* Separate hardware columns retain original shelf indices for placement. */}
+      <div className="absolute left-2 right-2 top-60 bottom-20 overflow-auto cyber-scroll z-10"
         style={{ scrollbarGutter: "stable" }}>
-        <div className="flex flex-col gap-6 py-2 pr-2">
-          {Array.from({ length: shelves }).map((_, si) => {
-            const padded: (OwnedGpu | undefined)[] = Array.from({ length: perShelf }, (_, i) =>
-              owned.find(g => g.shelf === si && g.slot === i));
-            const sType: ShelfType = shelfTypes[si] ?? "standard";
-            const cooler = coolers.find(c => c.shelf === si) ?? null;
-            const power = powers.find(p => p.shelf === si) ?? null;
-            return (
-              <MiningRack key={si} index={si} perShelf={perShelf} row={padded}
-                tier={tier} shelfType={sType}
-                cooler={cooler} power={power} carry={carry}
-                onSlotClick={onSlotClick}
-                onCoolerSlotClick={onCoolerSlotClick}
-                onPowerSlotClick={onPowerSlotClick} />
-            );
-          })}
+        <div className="grid grid-cols-2 gap-3 min-w-[560px] pb-2 pr-2">
+          {(["standard", "asic"] as const).map(sType => (
+            <section key={sType} aria-label={sType === "asic" ? "ASIC shelves" : "GPU shelves"} className="min-w-0">
+              <h2 className={`sticky top-0 z-20 metal-panel px-3 py-2 font-pixel text-[10px] mb-5 ${sType === "asic" ? "text-neon-orange" : "text-neon-cyan"}`}>
+                {sType === "asic" ? "◘ ASIC SHELVES" : "▦ GPU SHELVES"}
+              </h2>
+              <div className="flex flex-col gap-6">
+                {Array.from({ length: shelves }, (_, si) => si)
+                  .filter(si => (shelfTypes[si] ?? "standard") === sType)
+                  .map(si => {
+                    const padded: (OwnedGpu | undefined)[] = Array.from({ length: perShelf }, (_, i) =>
+                      owned.find(g => g.shelf === si && g.slot === i));
+                    const cooler = coolers.find(c => c.shelf === si) ?? null;
+                    const power = powers.find(p => p.shelf === si) ?? null;
+                    return (
+                      <MiningRack key={si} index={si} perShelf={perShelf} row={padded}
+                        tier={tier} shelfType={sType}
+                        cooler={cooler} power={power} carry={carry}
+                        onSlotClick={onSlotClick}
+                        onCoolerSlotClick={onCoolerSlotClick}
+                        onPowerSlotClick={onPowerSlotClick} />
+                    );
+                  })}
+              </div>
+            </section>
+          ))}
         </div>
       </div>
 
